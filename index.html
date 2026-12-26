@@ -58,7 +58,7 @@
       /* Safe Area & Bottom Clearance Tokens (Netlify Badge Safe Zone) */
       --safe-top: env(safe-area-inset-top, 0px);
       --safe-bottom: env(safe-area-inset-bottom, 0px);
-      --netlify-clear: 82px;
+      --netlify-clear: 0px;
 
       /* Multi-layered Elevation System (Ambient + Key + Specular Rim) */
       --shadow-xs:
@@ -1232,10 +1232,10 @@
         <button type="button" onclick="closeAdminLogin()" class="w-10 h-10 rounded-xl bg-surface hover:bg-fitlime hover:text-fitforest border border-hairline menu-control text-primary flex items-center justify-center" aria-label="بستن">✕</button>
       </div>
 
-      <form onsubmit="handleAdminLogin(event)" class="space-y-3.5">
+      <form id="adminLoginForm" onsubmit="handleAdminLogin(event)" class="space-y-3.5">
         <div>
-          <label for="loginUser" class="block text-xs font-bold text-secondary mb-1">نام کاربری مدیر</label>
-          <input id="loginUser" type="text" required dir="ltr" autocomplete="username" placeholder="alireza" class="w-full h-11 px-3.5 rounded-xl bg-surface border border-hairline depth-inset text-primary font-en outline-none focus:border-fitlime focus:bg-card" />
+          <label for="loginUser" class="block text-xs font-bold text-secondary mb-1">ایمیل یا نام کاربری مدیر</label>
+          <input id="loginUser" type="text" required dir="ltr" autocomplete="username" placeholder="admin@fitkitai.app یا alireza" class="w-full h-11 px-3.5 rounded-xl bg-surface border border-hairline depth-inset text-primary font-en outline-none focus:border-fitlime focus:bg-card" />
         </div>
         <div>
           <label for="loginPass" class="block text-xs font-bold text-secondary mb-1">رمز عبور</label>
@@ -1245,7 +1245,25 @@
           </div>
         </div>
         <div id="loginErr" class="hidden p-3 rounded-xl bg-red-500/10 border border-red-500/25 text-xs font-bold text-red-500"></div>
-        <button type="submit" class="w-full h-12 rounded-xl btn-lime font-extrabold text-sm">ورود به پنل مدیریت</button>
+        <button id="loginSubmitBtn" type="submit" class="w-full h-12 rounded-xl btn-lime font-extrabold text-sm">ورود به پنل مدیریت</button>
+        <button type="button" onclick="toggleAdminRecoveryView(true)" class="w-full text-center text-xs font-bold text-muted hover:text-primary pt-1 transition-colors">
+          رمز عبور را فراموش کرده‌اید؟ بازیابی با ایمیل
+        </button>
+      </form>
+
+      <form id="adminRecoveryForm" onsubmit="handleAdminPasswordReset(event)" class="hidden space-y-3.5">
+        <p class="text-xs text-muted leading-relaxed">
+          ایمیل مدیر ثبت‌شده در Firebase Authentication را وارد کنید تا لینک امن و یک‌بارمصرف تغییر رمز عبور به ایمیل شما ارسال شود.
+        </p>
+        <div>
+          <label for="recoveryEmail" class="block text-xs font-bold text-secondary mb-1">ایمیل مدیر</label>
+          <input id="recoveryEmail" type="email" required dir="ltr" autocomplete="email" placeholder="admin@fitkitai.app" class="w-full h-11 px-3.5 rounded-xl bg-surface border border-hairline depth-inset text-primary font-en outline-none focus:border-fitlime focus:bg-card" />
+        </div>
+        <div id="recoveryMsg" class="hidden p-3 rounded-xl text-xs font-bold leading-relaxed"></div>
+        <button id="recoverySubmitBtn" type="submit" class="w-full h-12 rounded-xl btn-lime font-extrabold text-sm">ارسال لینک بازیابی رمز</button>
+        <button type="button" onclick="toggleAdminRecoveryView(false)" class="w-full text-center text-xs font-bold text-muted hover:text-primary pt-1 transition-colors">
+          بازگشت به صفحه ورود
+        </button>
       </form>
     </div>
   </div>
@@ -1266,7 +1284,11 @@
             </div>
           </div>
         </div>
-        <div class="flex items-center gap-2 shrink-0">
+        <div class="flex items-center gap-2 shrink-0 flex-wrap justify-end">
+          <button id="admQuickPublishBtn" type="button" onclick="publishToGitHub()" class="h-10 px-3 sm:px-3.5 rounded-xl btn-lime text-xs font-extrabold inline-flex items-center gap-1.5" title="انتشار مستقیم عکس‌ها و قیمت‌ها روی گیت‌هاب بدون فیلترشکن">
+            <span>🚀</span>
+            <span>انتشار در گیت‌هاب</span>
+          </button>
           <button type="button" onclick="closeAdminPanel()" class="h-10 px-3 sm:px-3.5 rounded-xl bg-card hover:bg-surface border border-hairline menu-control text-xs font-bold text-primary">بازگشت به فروشگاه</button>
           <button type="button" onclick="logoutAdmin()" class="h-10 px-3 sm:px-3.5 rounded-xl bg-red-500/10 text-red-500 hover:bg-red-500 hover:text-white border border-red-500/20 text-xs font-bold transition-colors">خروج</button>
         </div>
@@ -1543,6 +1565,62 @@
             </label>
             <button type="button" onclick="confirmResetDefault()" class="h-11 px-4 rounded-xl bg-red-500/10 hover:bg-red-500 text-red-500 hover:text-white border border-red-500/20 font-bold text-xs transition-colors">بازنشانی به پیش‌فرض</button>
           </div>
+        </div>
+
+        <div id="ghPublishCard" class="md:col-span-2 rounded-2xl bg-card border border-fitlime/60 depth-card p-5 space-y-4">
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <div>
+              <h3 class="font-extrabold text-sm sm:text-base text-primary">🚀 انتشار یک‌کلیکی و بدون فیلترشکن در گیت‌هاب (<span class="font-en">store-snapshot.json</span>)</h3>
+              <p class="text-[11px] text-muted mt-0.5 leading-relaxed">
+                فقط یک بار مشخصات مخزن و توکن امنیتی گیت‌هاب را ذخیره کنید؛ پس از آن هر زمان قیمت یا عکسی تغییر دادید، با یک کلیک روی <strong class="text-primary">«انتشار مستقیم در گیت‌هاب»</strong> همه تغییرات ظرف ۱ دقیقه بدون فیلترشکن برای مشتریان فعال می‌شود.
+              </p>
+            </div>
+            <span id="ghPublishStatusPill" class="px-2.5 py-1 rounded-full bg-amber-500/15 text-amber-600 dark:text-amber-400 text-[11px] font-extrabold shrink-0">نیاز به تنظیم توکن</span>
+          </div>
+
+          <form onsubmit="saveGitHubPublishConfig(event)" class="grid grid-cols-1 sm:grid-cols-12 gap-3">
+            <div class="sm:col-span-4">
+              <label for="ghOwnerInput" class="block text-[11px] font-bold text-secondary mb-1">نام کاربری گیت‌هاب (Owner)</label>
+              <input id="ghOwnerInput" type="text" dir="ltr" autocomplete="off" placeholder="alirezam879-beep" class="w-full h-10 px-3 rounded-xl bg-surface border border-hairline depth-inset text-xs font-en text-primary outline-none focus:border-fitlime focus:bg-card" />
+            </div>
+            <div class="sm:col-span-5">
+              <label for="ghRepoInput" class="block text-[11px] font-bold text-secondary mb-1">نام مخزن (Repository)</label>
+              <input id="ghRepoInput" type="text" dir="ltr" autocomplete="off" placeholder="نام مخزن شما در گیت‌هاب" class="w-full h-10 px-3 rounded-xl bg-surface border border-hairline depth-inset text-xs font-en text-primary outline-none focus:border-fitlime focus:bg-card" />
+            </div>
+            <div class="sm:col-span-3">
+              <label for="ghBranchInput" class="block text-[11px] font-bold text-secondary mb-1">شاخه (Branch)</label>
+              <input id="ghBranchInput" type="text" dir="ltr" autocomplete="off" placeholder="main" value="main" class="w-full h-10 px-3 rounded-xl bg-surface border border-hairline depth-inset text-xs font-en text-primary outline-none focus:border-fitlime focus:bg-card" />
+            </div>
+
+            <div class="sm:col-span-12">
+              <label for="ghTokenInput" class="block text-[11px] font-bold text-secondary mb-1">توکن امنیتی گیت‌هاب (Fine-grained Token — فقط دسترسی Contents همین مخزن)</label>
+              <div class="relative">
+                <input id="ghTokenInput" type="password" dir="ltr" autocomplete="off" placeholder="github_pat_..." class="w-full h-10 pl-10 pr-3 rounded-xl bg-surface border border-hairline depth-inset text-xs font-en text-primary outline-none focus:border-fitlime focus:bg-card" />
+                <button type="button" onclick="togglePassField('ghTokenInput')" class="absolute left-1.5 top-1/2 -translate-y-1/2 w-8 h-8 rounded-lg text-muted hover:text-primary flex items-center justify-center text-sm" aria-label="نمایش یا مخفی کردن توکن">👁</button>
+              </div>
+              <p class="text-[10px] text-muted mt-1 leading-relaxed">
+                امنیت: این توکن فقط در مرورگر خود شما ذخیره می‌شود و هرگز داخل دیتابیس یا فایل خروجی سایت قرار نمی‌گیرد. همچنین اطلاعات شخصی و سفارش‌های مشتریان در فایل انتشار ذخیره نمی‌شود.
+              </p>
+            </div>
+
+            <div class="sm:col-span-12 flex flex-wrap items-center gap-2 pt-1">
+              <button id="ghPublishBtn" type="button" onclick="publishToGitHub()" class="h-11 px-5 rounded-xl btn-lime font-extrabold text-xs inline-flex items-center gap-1.5">
+                <span>🚀</span>
+                <span>انتشار مستقیم در گیت‌هاب</span>
+              </button>
+              <button type="submit" class="h-11 px-4 rounded-xl bg-card hover:bg-surface border border-hairline menu-control font-bold text-xs text-primary">
+                ذخیره تنظیمات گیت‌هاب
+              </button>
+              <button type="button" onclick="exportGitHubSnapshot()" class="h-11 px-4 rounded-xl bg-surface hover:bg-card border border-hairline menu-control font-bold text-xs text-secondary">
+                دانلود دستی فایل (اختیاری)
+              </button>
+              <button id="ghClearTokenBtn" type="button" onclick="clearGitHubToken()" class="hidden h-11 px-3.5 rounded-xl bg-red-500/10 hover:bg-red-500 text-red-500 hover:text-white border border-red-500/20 font-bold text-xs transition-colors">
+                حذف توکن از این مرورگر
+              </button>
+            </div>
+          </form>
+
+          <div id="ghPublishFeedback" class="hidden p-3 rounded-xl text-xs font-bold leading-relaxed"></div>
         </div>
       </div>
 
@@ -1955,18 +2033,59 @@
        STAGE 4 SCRIPT — ADMIN PANEL + REAL-TIME FIREBASE FIRESTORE SYNC
        ============================================================ -->
   <script type="module">
-    import { initializeApp } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-app.js";
-    import { getAuth, signInAnonymously, signInWithCustomToken } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-auth.js";
-    import {
-      getFirestore,
-      doc,
-      setDoc,
-      deleteDoc,
-      collection,
-      onSnapshot,
-      getDoc,
-      getDocs
-    } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js";
+    // Dynamic Firebase SDK bindings (keeps storefront 100% functional without VPN even if gstatic is unreachable)
+    let initializeApp = null;
+    let getAuth = null;
+    let signInAnonymously = null;
+    let signInWithCustomToken = null;
+    let signInWithEmailAndPassword = null;
+    let sendPasswordResetEmail = null;
+    let updatePassword = null;
+    let EmailAuthProvider = null;
+    let reauthenticateWithCredential = null;
+    let signOut = null;
+    let getFirestore = null;
+    let doc = null;
+    let setDoc = null;
+    let deleteDoc = null;
+    let collection = null;
+    let onSnapshot = null;
+    let getDoc = null;
+    let getDocs = null;
+    let fbSdkLoaded = false;
+
+    async function loadFirebaseSdk(timeoutMs = 7000) {
+      if (fbSdkLoaded) return true;
+      const sdkPromise = Promise.all([
+        import("https://www.gstatic.com/firebasejs/11.6.1/firebase-app.js"),
+        import("https://www.gstatic.com/firebasejs/11.6.1/firebase-auth.js"),
+        import("https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js")
+      ]);
+      const timeoutPromise = new Promise((_, reject) =>
+        setTimeout(() => reject(new Error('Firebase SDK load timeout')), timeoutMs)
+      );
+      const [appMod, authMod, fsMod] = await Promise.race([sdkPromise, timeoutPromise]);
+      initializeApp = appMod.initializeApp;
+      getAuth = authMod.getAuth;
+      signInAnonymously = authMod.signInAnonymously;
+      signInWithCustomToken = authMod.signInWithCustomToken;
+      signInWithEmailAndPassword = authMod.signInWithEmailAndPassword;
+      sendPasswordResetEmail = authMod.sendPasswordResetEmail;
+      updatePassword = authMod.updatePassword;
+      EmailAuthProvider = authMod.EmailAuthProvider;
+      reauthenticateWithCredential = authMod.reauthenticateWithCredential;
+      signOut = authMod.signOut;
+      getFirestore = fsMod.getFirestore;
+      doc = fsMod.doc;
+      setDoc = fsMod.setDoc;
+      deleteDoc = fsMod.deleteDoc;
+      collection = fsMod.collection;
+      onSnapshot = fsMod.onSnapshot;
+      getDoc = fsMod.getDoc;
+      getDocs = fsMod.getDocs;
+      fbSdkLoaded = true;
+      return true;
+    }
 
     /* Optional embedded Firebase Web Config for external host / Instagram Bio */
     const CUSTOM_CLOUD_CONFIG = /*__FITKIT_CLOUD_CONFIG_START__*/{"apiKey": "AIzaSyBmkp1D8rP0oKnZmcbunzyiW0nPouRtnVY", "authDomain": "fitkitsupps.firebaseapp.com", "projectId": "fitkitsupps", "storageBucket": "fitkitsupps.firebasestorage.app", "messagingSenderId": "286220613538", "appId": "1:286220613538:web:b502746486fe89698124fb", "measurementId": "G-2Z8423TQXN"}/*__FITKIT_CLOUD_CONFIG_END__*/;
@@ -3943,6 +4062,8 @@
     let modalQty = 1;
 
     let adminAuthenticated = false;
+    let activeAdminLabel = '';
+    let lastResetAttemptAt = 0;
     let adminFilter = 'all';
     let confirmCallback = null;
 
@@ -4219,7 +4340,51 @@
       });
     }
 
+    async function hydrateStaticSnapshotFromGitHub() {
+      try {
+        const res = await fetch('./store-snapshot.json', { cache: 'no-cache' });
+        if (!res.ok) return false;
+        const data = await res.json();
+        let changed = false;
+        if (data.settings && !initialCloudDone.config) {
+          settings = { ...DEFAULT_SETTINGS, ...data.settings };
+          changed = true;
+        }
+        if (data.installmentConfig && !initialCloudDone.config) {
+          installmentConfig = normalizeInstallmentConfig(data.installmentConfig);
+          changed = true;
+        }
+        if (Array.isArray(data.products) && data.products.length > 0 && !initialCloudDone.products) {
+          const nextDocs = {};
+          data.products.forEach(p => { if (p && p.id) nextDocs[p.id] = p; });
+          cloudProductDocs = nextDocs;
+          rebuildProductsFromCloud();
+          changed = true;
+        }
+        if (Array.isArray(data.hiddenLocalImages) && !allCloudImagesLoaded) {
+          data.hiddenLocalImages.forEach(id => { if (id) hiddenLocalImages.add(id); });
+          changed = true;
+        }
+        if (data.images && typeof data.images === 'object' && !allCloudImagesLoaded) {
+          imageMap = { ...imageMap, ...data.images };
+          saveImageCacheIDB(imageMap);
+          changed = true;
+        }
+        if (changed) {
+          hasCachedSnapshot = true;
+          saveMetaCache();
+          syncSettingsUI();
+          refreshAllViews();
+          dismissLoadingScreen();
+        }
+        return changed;
+      } catch (_) {
+        return false;
+      }
+    }
+
     async function initCloudSync() {
+      if (cloudReady && db && auth) return true;
       let cfg = CUSTOM_CLOUD_CONFIG;
       if (!cfg && typeof __firebase_config !== 'undefined') {
         try {
@@ -4229,17 +4394,22 @@
       if (!cfg || !cfg.apiKey) {
         setCloudStatus(false, 'حالت آفلاین (پیکربندی Firebase تنظیم نشده)');
         dismissLoadingScreen();
-        return;
+        return false;
       }
       try {
-        fbApp = initializeApp(cfg);
-        auth = getAuth(fbApp);
-        db = getFirestore(fbApp);
-        if (typeof __initial_auth_token !== 'undefined' && __initial_auth_token) {
-          await signInWithCustomToken(auth, __initial_auth_token);
-        } else {
-          await signInAnonymously(auth);
+        await loadFirebaseSdk(7000);
+        if (!fbApp) {
+          fbApp = initializeApp(cfg);
+          auth = getAuth(fbApp);
+          db = getFirestore(fbApp);
         }
+        const authPromise = (typeof __initial_auth_token !== 'undefined' && __initial_auth_token)
+          ? signInWithCustomToken(auth, __initial_auth_token)
+          : signInAnonymously(auth);
+        await Promise.race([
+          authPromise,
+          new Promise((_, reject) => setTimeout(() => reject(new Error('Firebase Auth timeout')), 8000))
+        ]);
         currentUser = auth.currentUser;
         cloudReady = true;
         setCloudStatus(true, 'متصل به دیتابیس آنلاین • زنده');
@@ -4252,10 +4422,12 @@
           _localCartDirty = false;
         }
         startCloudListeners();
+        return true;
       } catch (err) {
-        console.error('Firebase init error:', err);
-        setCloudStatus(false, 'خطا در اتصال به دیتابیس آنلاین');
+        console.warn('Firebase init unavailable (e.g. restricted network):', err);
+        setCloudStatus(false, 'اتصال آنلاین برقرار نشد (حالت نمایش سریع فعال)');
         dismissLoadingScreen();
+        return false;
       }
     }
 
@@ -4956,7 +5128,7 @@
       const ribbon = document.getElementById('adminSessionRibbon');
       const ribbonName = document.getElementById('ribbonAdminName');
       if (ribbon) ribbon.classList.toggle('hidden', !adminAuthenticated);
-      if (ribbonName) ribbonName.textContent = adminCreds.user || 'alireza';
+      if (ribbonName) ribbonName.textContent = activeAdminLabel || adminCreds.user || 'alireza';
     }
 
     /* ============================================================
@@ -6215,12 +6387,37 @@
     /* ============================================================
        ADMIN AUTHENTICATION GATE & SESSION CONTROL
        ============================================================ */
+    function toggleAdminRecoveryView(showRecovery) {
+      const loginForm = document.getElementById('adminLoginForm');
+      const recForm = document.getElementById('adminRecoveryForm');
+      const recMsg = document.getElementById('recoveryMsg');
+      const loginErr = document.getElementById('loginErr');
+      loginErr?.classList.add('hidden');
+      recMsg?.classList.add('hidden');
+      if (showRecovery) {
+        loginForm?.classList.add('hidden');
+        recForm?.classList.remove('hidden');
+        const typed = (document.getElementById('loginUser')?.value || '').trim();
+        const rEl = document.getElementById('recoveryEmail');
+        if (rEl) {
+          if (typed.includes('@')) rEl.value = typed;
+          setTimeout(() => rEl.focus(), 60);
+        }
+      } else {
+        recForm?.classList.add('hidden');
+        loginForm?.classList.remove('hidden');
+        setTimeout(() => document.getElementById('loginUser')?.focus(), 60);
+      }
+    }
+
     function openAdminGate() {
       if (adminAuthenticated) {
         openAdminPanel();
         return;
       }
+      toggleAdminRecoveryView(false);
       document.getElementById('loginErr')?.classList.add('hidden');
+      document.getElementById('recoveryMsg')?.classList.add('hidden');
       const uEl = document.getElementById('loginUser');
       const pEl = document.getElementById('loginPass');
       if (uEl) uEl.value = '';
@@ -6242,14 +6439,59 @@
       inp.type = inp.type === 'password' ? 'text' : 'password';
     }
 
-    function handleAdminLogin(e) {
+    async function handleAdminLogin(e) {
       e.preventDefault();
       const user = (document.getElementById('loginUser')?.value || '').trim();
       const pass = document.getElementById('loginPass')?.value || '';
       const errEl = document.getElementById('loginErr');
+      const submitBtn = document.getElementById('loginSubmitBtn');
+      errEl?.classList.add('hidden');
 
+      // 1) Official Firebase Email/Password Admin Login (Supports Forgot Password Protocol)
+      if (user.includes('@')) {
+        if (submitBtn) {
+          submitBtn.disabled = true;
+          submitBtn.textContent = 'در حال بررسی...';
+        }
+        try {
+          if (!auth) await initCloudSync();
+          if (!auth || !signInWithEmailAndPassword) {
+            throw Object.assign(new Error('No Firebase Auth'), { code: 'fitkit/no-cloud' });
+          }
+          const cred = await signInWithEmailAndPassword(auth, user, pass);
+          currentUser = cred.user;
+          adminAuthenticated = true;
+          activeAdminLabel = cred.user.email || user;
+          closeAdminLogin();
+          syncSettingsUI();
+          openAdminPanel();
+          showToast('با موفقیت وارد پنل مدیریت شدید.', 'success');
+        } catch (err) {
+          let msg = 'ایمیل یا رمز عبور نادرست است.';
+          if (err.code === 'fitkit/no-cloud') {
+            msg = 'اتصال به سرور Firebase برقرار نشد. برای ورود با ایمیل، فیلترشکن را روشن کرده و صفحه را رفرش کنید.';
+          } else if (err.code === 'auth/too-many-requests') {
+            msg = 'تلاش‌های ناموفق زیاد بود. چند دقیقه صبر کنید یا از «فراموشی رمز عبور» استفاده کنید.';
+          } else if (err.code === 'auth/invalid-email') {
+            msg = 'فرمت ایمیل واردشده صحیح نیست.';
+          }
+          if (errEl) {
+            errEl.textContent = msg;
+            errEl.classList.remove('hidden');
+          }
+        } finally {
+          if (submitBtn) {
+            submitBtn.disabled = false;
+            submitBtn.textContent = 'ورود به پنل مدیریت';
+          }
+        }
+        return;
+      }
+
+      // 2) Legacy Username/Password Login (Backward Compatible)
       if (user === (adminCreds.user || 'alireza') && pass === (adminCreds.pass || 'FitKit@2026')) {
         adminAuthenticated = true;
+        activeAdminLabel = user;
         errEl?.classList.add('hidden');
         closeAdminLogin();
         syncSettingsUI();
@@ -6261,9 +6503,83 @@
       }
     }
 
-    function logoutAdmin() {
+    async function handleAdminPasswordReset(e) {
+      e.preventDefault();
+      const email = (document.getElementById('recoveryEmail')?.value || '').trim();
+      const msgEl = document.getElementById('recoveryMsg');
+      const btn = document.getElementById('recoverySubmitBtn');
+      if (!email || !email.includes('@')) {
+        if (msgEl) {
+          msgEl.className = 'p-3 rounded-xl bg-red-500/10 border border-red-500/25 text-xs font-bold text-red-500';
+          msgEl.textContent = 'لطفاً یک آدرس ایمیل معتبر وارد کنید.';
+          msgEl.classList.remove('hidden');
+        }
+        return;
+      }
+
+      const now = Date.now();
+      if (now - lastResetAttemptAt < 60000) {
+        const waitSec = Math.ceil((60000 - (now - lastResetAttemptAt)) / 1000);
+        if (msgEl) {
+          msgEl.className = 'p-3 rounded-xl bg-amber-500/10 border border-amber-500/25 text-xs font-bold text-amber-600';
+          msgEl.textContent = `لطفاً ${toFaDigits(waitSec)} ثانیه صبر کنید و سپس دوباره درخواست دهید.`;
+          msgEl.classList.remove('hidden');
+        }
+        return;
+      }
+
+      if (btn) {
+        btn.disabled = true;
+        btn.textContent = 'در حال ارسال...';
+      }
+      msgEl?.classList.add('hidden');
+
+      try {
+        if (!auth) await initCloudSync();
+        if (!auth || !sendPasswordResetEmail) {
+          throw Object.assign(new Error('No Firebase Auth'), { code: 'fitkit/no-cloud' });
+        }
+        auth.languageCode = 'fa';
+        await sendPasswordResetEmail(auth, email);
+        lastResetAttemptAt = Date.now();
+        if (msgEl) {
+          msgEl.className = 'p-3 rounded-xl bg-fitemerald/10 border border-fitemerald/30 text-xs font-bold text-fitemerald leading-relaxed';
+          msgEl.textContent = 'اگر این ایمیل به‌عنوان مدیر در Firebase ثبت شده باشد، لینک تغییر رمز ارسال شد. پوشه Inbox و Spam ایمیل خود را بررسی کنید.';
+          msgEl.classList.remove('hidden');
+        }
+      } catch (err) {
+        let errTxt = 'خطا در ارسال ایمیل بازیابی. فعال بودن Email/Password و دامنه مجاز در Firebase را بررسی کنید.';
+        if (err.code === 'fitkit/no-cloud') {
+          errTxt = 'اتصال به سرور Firebase برقرار نشد. برای ارسال ایمیل بازیابی، فیلترشکن را روشن کرده و دوباره تلاش کنید.';
+        } else if (err.code === 'auth/invalid-email') {
+          errTxt = 'فرمت ایمیل واردشده معتبر نیست.';
+        } else if (err.code === 'auth/too-many-requests') {
+          errTxt = 'تعداد درخواست‌ها زیاد بوده است. چند دقیقه دیگر دوباره تلاش کنید.';
+        }
+        if (msgEl) {
+          msgEl.className = 'p-3 rounded-xl bg-red-500/10 border border-red-500/25 text-xs font-bold text-red-500 leading-relaxed';
+          msgEl.textContent = errTxt;
+          msgEl.classList.remove('hidden');
+        }
+      } finally {
+        if (btn) {
+          btn.disabled = false;
+          btn.textContent = 'ارسال لینک بازیابی رمز';
+        }
+      }
+    }
+
+    async function logoutAdmin() {
       adminAuthenticated = false;
+      activeAdminLabel = '';
       closeAdminPanel();
+      if (auth?.currentUser && !auth.currentUser.isAnonymous && signOut && signInAnonymously) {
+        try {
+          await signOut(auth);
+          const anon = await signInAnonymously(auth);
+          currentUser = anon.user;
+        } catch (_) {}
+      }
       syncSettingsUI();
       showToast('از نشست مدیریت خارج شدید.', 'info');
     }
@@ -6275,6 +6591,7 @@
       }
       populateCategorySelects();
       populateSettingsForm();
+      populateGitHubPublishForm();
       updateAdminKPIs();
       renderAdminProducts();
       renderAnalyticsPanel();
@@ -7347,6 +7664,285 @@
       showToast('فایل پشتیبان دانلود شد.', 'success');
     }
 
+    /* ============================================================
+       ONE-CLICK DIRECT PUBLISH TO GITHUB PAGES (NO-VPN STOREFRONT)
+       ============================================================ */
+    const GH_PUBLISH_CFG_KEY = 'fitkit_gh_publish_cfg_v1';
+    let ghPublishingNow = false;
+
+    function detectGitHubRepoFromLocation() {
+      try {
+        const host = (window.location.hostname || '').toLowerCase();
+        if (host.endsWith('.github.io')) {
+          const owner = host.slice(0, -'.github.io'.length);
+          const parts = (window.location.pathname || '/').split('/').filter(Boolean);
+          const repo = parts.length > 0 ? parts[0] : `${owner}.github.io`;
+          return { owner, repo, branch: 'main' };
+        }
+      } catch (_) {}
+      return { owner: '', repo: '', branch: 'main' };
+    }
+
+    function loadGitHubPublishConfig() {
+      const detected = detectGitHubRepoFromLocation();
+      try {
+        const raw = localStorage.getItem(GH_PUBLISH_CFG_KEY);
+        if (raw) {
+          const parsed = JSON.parse(raw);
+          return {
+            owner: (parsed.owner || detected.owner || '').trim(),
+            repo: (parsed.repo || detected.repo || '').trim(),
+            branch: (parsed.branch || detected.branch || 'main').trim() || 'main',
+            token: (parsed.token || '').trim(),
+            lastPublishedAt: parsed.lastPublishedAt || 0
+          };
+        }
+      } catch (_) {}
+      return { ...detected, token: '', lastPublishedAt: 0 };
+    }
+
+    function writeGitHubPublishConfig(cfg) {
+      try {
+        localStorage.setItem(GH_PUBLISH_CFG_KEY, JSON.stringify({
+          owner: (cfg.owner || '').trim(),
+          repo: (cfg.repo || '').trim(),
+          branch: (cfg.branch || 'main').trim() || 'main',
+          token: (cfg.token || '').trim(),
+          lastPublishedAt: cfg.lastPublishedAt || 0
+        }));
+      } catch (_) {}
+    }
+
+    function populateGitHubPublishForm() {
+      const cfg = loadGitHubPublishConfig();
+      const oEl = document.getElementById('ghOwnerInput');
+      const rEl = document.getElementById('ghRepoInput');
+      const bEl = document.getElementById('ghBranchInput');
+      const tEl = document.getElementById('ghTokenInput');
+      const pill = document.getElementById('ghPublishStatusPill');
+      const clearBtn = document.getElementById('ghClearTokenBtn');
+
+      if (oEl) oEl.value = cfg.owner || '';
+      if (rEl) rEl.value = cfg.repo || '';
+      if (bEl) bEl.value = cfg.branch || 'main';
+      if (tEl) tEl.value = cfg.token || '';
+      if (clearBtn) clearBtn.classList.toggle('hidden', !cfg.token);
+
+      if (pill) {
+        if (cfg.owner && cfg.repo && cfg.token) {
+          const when = cfg.lastPublishedAt
+            ? ` • آخرین انتشار: ${new Date(cfg.lastPublishedAt).toLocaleTimeString('fa-IR', { hour: '2-digit', minute: '2-digit' })}`
+            : '';
+          pill.className = 'px-2.5 py-1 rounded-full bg-fitemerald/15 text-fitemerald text-[11px] font-extrabold shrink-0';
+          pill.textContent = `آماده انتشار یک‌کلیکی${when}`;
+        } else {
+          pill.className = 'px-2.5 py-1 rounded-full bg-amber-500/15 text-amber-600 dark:text-amber-400 text-[11px] font-extrabold shrink-0';
+          pill.textContent = 'نیاز به تنظیم توکن';
+        }
+      }
+    }
+
+    function saveGitHubPublishConfig(e) {
+      if (e) e.preventDefault();
+      const prev = loadGitHubPublishConfig();
+      const owner = (document.getElementById('ghOwnerInput')?.value || '').trim();
+      const repo = (document.getElementById('ghRepoInput')?.value || '').trim();
+      const branch = (document.getElementById('ghBranchInput')?.value || 'main').trim() || 'main';
+      const token = (document.getElementById('ghTokenInput')?.value || '').trim();
+
+      if (!owner || !repo) {
+        showToast('لطفاً نام کاربری گیت‌هاب و نام مخزن را وارد کنید.', 'error');
+        return false;
+      }
+      writeGitHubPublishConfig({ owner, repo, branch, token, lastPublishedAt: prev.lastPublishedAt || 0 });
+      populateGitHubPublishForm();
+      showToast('تنظیمات انتشار مستقیم گیت‌هاب در همین مرورگر ذخیره شد.', 'success');
+      return true;
+    }
+
+    function clearGitHubToken() {
+      const prev = loadGitHubPublishConfig();
+      writeGitHubPublishConfig({ ...prev, token: '' });
+      populateGitHubPublishForm();
+      const fb = document.getElementById('ghPublishFeedback');
+      fb?.classList.add('hidden');
+      showToast('توکن گیت‌هاب از این مرورگر حذف شد.', 'info');
+    }
+
+    function buildStaticSnapshotPayload() {
+      return {
+        version: 'fitkit-static-v1',
+        exportedAt: new Date().toISOString(),
+        settings,
+        installmentConfig,
+        hiddenLocalImages: Array.from(hiddenLocalImages),
+        products: products.map(stripInternalProductFields),
+        images: imageMap
+      };
+    }
+
+    function utf8ToBase64Chunked(str) {
+      const bytes = new TextEncoder().encode(str);
+      const chunkSize = 0x8000;
+      const parts = [];
+      for (let i = 0; i < bytes.length; i += chunkSize) {
+        parts.push(String.fromCharCode.apply(null, bytes.subarray(i, i + chunkSize)));
+      }
+      return btoa(parts.join(''));
+    }
+
+    function setGhPublishButtonsLoading(loading) {
+      const topBtn = document.getElementById('admQuickPublishBtn');
+      const cardBtn = document.getElementById('ghPublishBtn');
+      if (topBtn) {
+        topBtn.disabled = loading;
+        topBtn.innerHTML = loading
+          ? '<span>⏳</span><span>در حال انتشار...</span>'
+          : '<span>🚀</span><span>انتشار در گیت‌هاب</span>';
+      }
+      if (cardBtn) {
+        cardBtn.disabled = loading;
+        cardBtn.innerHTML = loading
+          ? '<span>⏳</span><span>در حال ارسال به گیت‌هاب...</span>'
+          : '<span>🚀</span><span>انتشار مستقیم در گیت‌هاب</span>';
+      }
+    }
+
+    async function publishToGitHub() {
+      if (ghPublishingNow) return;
+
+      // Read live inputs if user typed them in Tab 4 without clicking Save first
+      const stored = loadGitHubPublishConfig();
+      const owner = (document.getElementById('ghOwnerInput')?.value || stored.owner || '').trim();
+      const repo = (document.getElementById('ghRepoInput')?.value || stored.repo || '').trim();
+      const branch = (document.getElementById('ghBranchInput')?.value || stored.branch || 'main').trim() || 'main';
+      const token = (document.getElementById('ghTokenInput')?.value || stored.token || '').trim();
+
+      if (!owner || !repo || !token) {
+        switchAdminTab('backup');
+        populateGitHubPublishForm();
+        setTimeout(() => {
+          document.getElementById('ghPublishCard')?.scrollIntoView({ behavior: 'smooth', block: 'center' });
+          if (!owner) document.getElementById('ghOwnerInput')?.focus();
+          else if (!repo) document.getElementById('ghRepoInput')?.focus();
+          else document.getElementById('ghTokenInput')?.focus();
+        }, 120);
+        showToast('ابتدا نام مخزن و توکن امنیتی گیت‌هاب را یک بار در این بخش وارد کنید.', 'info');
+        return;
+      }
+
+      // Persist clean settings locally
+      writeGitHubPublishConfig({ owner, repo, branch, token, lastPublishedAt: stored.lastPublishedAt || 0 });
+
+      ghPublishingNow = true;
+      setGhPublishButtonsLoading(true);
+      const fb = document.getElementById('ghPublishFeedback');
+      if (fb) {
+        fb.className = 'p-3 rounded-xl bg-surface border border-hairline text-xs font-bold text-secondary';
+        fb.textContent = 'در حال آماده‌سازی فایل store-snapshot.json و ارسال به گیت‌هاب...';
+        fb.classList.remove('hidden');
+      }
+
+      try {
+        const jsonStr = JSON.stringify(buildStaticSnapshotPayload());
+        const sizeKb = Math.max(1, Math.round(new Blob([jsonStr]).size / 1024));
+        const sizeLabel = sizeKb >= 1024
+          ? `${toFaDigits((sizeKb / 1024).toFixed(2))} مگابایت`
+          : `${toFaDigits(sizeKb)} کیلوبایت`;
+
+        const headers = {
+          'Authorization': `Bearer ${token}`,
+          'Accept': 'application/vnd.github+json',
+          'X-GitHub-Api-Version': '2022-11-28'
+        };
+
+        // 1) Fetch existing store-snapshot.json SHA from root directory listing (works reliably even for files > 1MB)
+        let existingSha = null;
+        const rootUrl = `https://api.github.com/repos/${encodeURIComponent(owner)}/${encodeURIComponent(repo)}/contents?ref=${encodeURIComponent(branch)}`;
+        const rootRes = await fetch(rootUrl, { method: 'GET', headers, cache: 'no-store' });
+
+        if (rootRes.ok) {
+          const entries = await rootRes.json();
+          if (Array.isArray(entries)) {
+            const match = entries.find(item => item && item.name === 'store-snapshot.json' && item.type === 'file');
+            if (match && match.sha) existingSha = match.sha;
+          }
+        } else if (rootRes.status === 401) {
+          throw new Error('توکن گیت‌هاب نامعتبر یا منقضی شده است.');
+        } else if (rootRes.status === 403) {
+          throw new Error('توکن دسترسی لازم به این مخزن را ندارد (باید دسترسی Contents: Read and write فعال باشد).');
+        } else if (rootRes.status === 404) {
+          throw new Error('مخزن یا شاخه (Branch) یافت نشد. نام کاربری، نام مخزن و نام شاخه را بررسی کنید.');
+        }
+
+        // 2) Commit updated store-snapshot.json via GitHub Contents API
+        const base64Content = utf8ToBase64Chunked(jsonStr);
+        const putUrl = `https://api.github.com/repos/${encodeURIComponent(owner)}/${encodeURIComponent(repo)}/contents/store-snapshot.json`;
+        const body = {
+          message: `Update store-snapshot.json (${new Date().toISOString()})`,
+          content: base64Content,
+          branch
+        };
+        if (existingSha) body.sha = existingSha;
+
+        const putRes = await fetch(putUrl, {
+          method: 'PUT',
+          headers: { ...headers, 'Content-Type': 'application/json' },
+          body: JSON.stringify(body)
+        });
+
+        if (!putRes.ok) {
+          let apiMsg = '';
+          try {
+            const errJson = await putRes.json();
+            apiMsg = errJson?.message || '';
+          } catch (_) {}
+          if (putRes.status === 401) throw new Error('توکن گیت‌هاب نامعتبر یا منقضی شده است.');
+          if (putRes.status === 403) throw new Error('توکن اجازه نوشتن (Write) روی Contents این مخزن را ندارد.');
+          if (putRes.status === 404) throw new Error('مخزن یا شاخه (Branch) پیدا نشد.');
+          if (putRes.status === 409) throw new Error('تداخل هم‌زمانی رخ داد؛ چند ثانیه صبر کرده و دوباره روی انتشار بزنید.');
+          if (putRes.status === 422) throw new Error(`خطای اعتبارسنجی گیت‌هاب: ${apiMsg || 'ساختار درخواست نامعتبر است.'}`);
+          throw new Error(`خطای گیت‌هاب (${putRes.status}): ${apiMsg || 'ارسال ناموفق بود.'}`);
+        }
+
+        const nowTs = Date.now();
+        writeGitHubPublishConfig({ owner, repo, branch, token, lastPublishedAt: nowTs });
+        populateGitHubPublishForm();
+
+        const imgCount = Object.keys(imageMap).length;
+        const okMsg = `✓ با موفقیت در گیت‌هاب منتشر شد! (${toFaDigits(products.length)} محصول، ${toFaDigits(imgCount)} عکس • حجم ${sizeLabel}) — تا حدود ۱ دقیقه دیگر بدون فیلترشکن برای همه نمایش داده می‌شود.`;
+        if (fb) {
+          fb.className = 'p-3 rounded-xl bg-fitemerald/10 border border-fitemerald/30 text-xs font-bold text-fitemerald leading-relaxed';
+          fb.textContent = okMsg;
+          fb.classList.remove('hidden');
+        }
+        showToast('تغییرات با موفقیت مستقیم روی گیت‌هاب منتشر شد!', 'success');
+      } catch (err) {
+        const msg = err?.message || 'خطا در ارتباط با سرور گیت‌هاب. اتصال اینترنت را بررسی کنید.';
+        if (fb) {
+          fb.className = 'p-3 rounded-xl bg-red-500/10 border border-red-500/25 text-xs font-bold text-red-500 leading-relaxed';
+          fb.textContent = msg;
+          fb.classList.remove('hidden');
+        }
+        showToast(msg, 'error');
+      } finally {
+        ghPublishingNow = false;
+        setGhPublishButtonsLoading(false);
+      }
+    }
+
+    function exportGitHubSnapshot() {
+      const payload = buildStaticSnapshotPayload();
+      const blob = new Blob([JSON.stringify(payload)], { type: 'application/json' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = 'store-snapshot.json';
+      a.click();
+      URL.revokeObjectURL(url);
+      showToast('فایل store-snapshot.json دانلود شد؛ آن را کنار index.html در گیت‌هاب آپلود کنید.', 'success');
+    }
+
     function importBackup(e) {
       const file = e.target?.files?.[0];
       if (!file) return;
@@ -7421,10 +8017,14 @@
       const promoEl = document.getElementById('setPromoInput');
       const pctEl = document.getElementById('setPctInput');
       const userEl = document.getElementById('secNewUser');
+      const isEmailAdmin = Boolean(auth?.currentUser && !auth.currentUser.isAnonymous && auth.currentUser.email);
       if (tgEl) tgEl.value = settings.telegram || '';
       if (promoEl) promoEl.value = settings.promoCode || '';
       if (pctEl) pctEl.value = settings.promoPercent || '';
-      if (userEl) userEl.value = adminCreds.user || 'alireza';
+      if (userEl) {
+        userEl.value = isEmailAdmin ? auth.currentUser.email : (adminCreds.user || 'alireza');
+        userEl.readOnly = isEmailAdmin;
+      }
     }
 
     async function saveStoreSettings(e) {
@@ -7445,15 +8045,34 @@
       const newU = document.getElementById('secNewUser').value.trim();
       const newP = document.getElementById('secNewPass').value;
 
+      if (!newU || newP.length < 6) {
+        showToast('نام کاربری/ایمیل معتبر و رمز حداقل ۶ کاراکتر وارد کنید.', 'error');
+        return;
+      }
+
+      // If logged in via Firebase Email/Password, update Firebase Auth password directly
+      if (auth?.currentUser && !auth.currentUser.isAnonymous && auth.currentUser.email && EmailAuthProvider && reauthenticateWithCredential && updatePassword) {
+        try {
+          const cred = EmailAuthProvider.credential(auth.currentUser.email, cur);
+          await reauthenticateWithCredential(auth.currentUser, cred);
+          await updatePassword(auth.currentUser, newP);
+          document.getElementById('secCurPass').value = '';
+          document.getElementById('secNewPass').value = '';
+          showToast('رمز عبور حساب مدیر در Firebase با موفقیت به‌روزرسانی شد.', 'success');
+        } catch (err) {
+          showToast(err.code === 'auth/wrong-password' || err.code === 'auth/invalid-credential'
+            ? 'رمز عبور فعلی صحیح نیست.'
+            : 'خطا در تغییر رمز عبور Firebase. دوباره وارد شوید و تلاش کنید.', 'error');
+        }
+        return;
+      }
+
       if (cur !== adminCreds.pass) {
         showToast('رمز عبور فعلی صحیح نیست.', 'error');
         return;
       }
-      if (!newU || newP.length < 6) {
-        showToast('نام کاربری معتبر و رمز حداقل ۶ کاراکتر وارد کنید.', 'error');
-        return;
-      }
       adminCreds = { user: newU, pass: newP };
+      activeAdminLabel = newU;
       document.getElementById('secCurPass').value = '';
       document.getElementById('secNewPass').value = '';
       syncSettingsUI();
@@ -8579,7 +9198,9 @@
       openAdminGate,
       closeAdminLogin,
       togglePassField,
+      toggleAdminRecoveryView,
       handleAdminLogin,
+      handleAdminPasswordReset,
       logoutAdmin,
       openAdminPanel,
       closeAdminPanel,
@@ -8614,6 +9235,10 @@
       saveOrderEditor,
       deleteAnalyticsRecord,
       exportBackup,
+      exportGitHubSnapshot,
+      saveGitHubPublishConfig,
+      clearGitHubToken,
+      publishToGitHub,
       importBackup,
       confirmResetDefault,
       saveStoreSettings,
@@ -8662,12 +9287,15 @@
         refreshAllViews();
       }
 
+      // Load static GitHub Pages snapshot (works instantly in Iran without VPN)
+      await hydrateStaticSnapshotFromGitHub();
+
       if (hasCachedSnapshot) {
-        setTimeout(dismissLoadingScreen, 360);
+        setTimeout(dismissLoadingScreen, 300);
       }
 
       // Hard fail-safe so slow/blocked networks never stall on loading screen
-      setTimeout(dismissLoadingScreen, 4500);
+      setTimeout(dismissLoadingScreen, 3500);
 
       initCloudSync();
     }
